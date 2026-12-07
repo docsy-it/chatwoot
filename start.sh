@@ -12,8 +12,11 @@ bundle exec rails db:chatwoot_prepare
 
 bundle exec rails db:migrate
 
+# `-b ::` e non `0.0.0.0`: la rete privata di Railway è IPv6, e con 0.0.0.0 Chatwoot non era
+# raggiungibile da n8n su chatwoot.railway.internal. Puma lo traduce in tcp://[::]:PORT, che su
+# Linux accetta anche IPv4, quindi il dominio pubblico continua a funzionare.
 multirun \
     "bundle exec sidekiq -C config/sidekiq.yml" \
-    "bundle exec rails s -b 0.0.0.0 -p $PORT"
+    "bundle exec rails s -b :: -p $PORT"
 
 false
